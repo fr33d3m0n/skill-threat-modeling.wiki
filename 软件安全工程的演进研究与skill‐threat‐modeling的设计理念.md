@@ -328,19 +328,21 @@ AI 模型倾向于生成结构完整、功能齐全的代码，但可能引入�
 
 ---
 
-## **第四章 Skill 架构的设计原理**
+## **第四章 Skill-threat-modeling 的架构与设计原则**
 
 ### **设计理念：LLM 自主驱动与"Context, not Control"原则**
 
-skill-threat-modeling 的核心设计理念可概括为：**LLM 自主驱动，上下文赋能**。这一理念区别于传统安全工具的"规则驱动、强制约束"模式。
+为了应对Vibe Coding带来的研发变革浪潮和新的挑战，我们设计了这个名为skill-threat-modeling的自动化工具集。skill-threat-modeling是一套开放式的Agent Skillset，也极易转化为等效的Agent工作流运行，核心的知识库体系也能为其他AI驱动的系统进行补充和支持。
 
-传统安全工具通常采用"控制"（Control）范式：预定义检测规则、强制执行流程、输出固定格式报告。工具的能力边界由规则库的覆盖范围决定。这种模式在处理已知模式时有效，但面对新型攻击向量或复杂业务逻辑时存在局限。
+skill-threat-modeling 的核心设计理念可概括为：**LLM 自主驱动，上下文赋能，开放式工作流，集成知识体系**。这一理念区别于传统安全工具的"规则驱动、强制约束"模式。
 
-skill-threat-modeling 采用"上下文"（Context）范式：**提供信息参考和指导，而非严格控制流程**。其核心理念是：
+传统安全工具通常采用"控制"（Control）范式：预定义检测规则、强制执行流程、输出固定格式报告。工具的能力边界由规则库的覆盖范围决定。这种模式在处理已知模式时有效，但面对新型攻击向量或复杂业务逻辑时常常存在局限。
 
-1. **LLM 具备推理能力**：Claude 等大语言模型具有代码理解、逻辑推理和攻击路径构建能力。Skill 的作用不是替代这些能力，而是增强和引导
-2. **上下文定义目标**：每个阶段的 Skill 提供该阶段的意图定义、知识参考和输出期望，而非逐步操作指令
-3. **知识库赋能决策**：安全知识库（CWE、CAPEC、ATT&CK 等）作为参考资源供 LLM 查询和引用，而非强制映射规则
+skill-threat-modeling 采用知识库引导的意图感知上下文（Context）范式：**明确目标和意图，提供信息参考和指导，而非严格控制流程**。其核心理念是：
+
+1. **LLM 具备推理能力**：Claude 等大语言模型具有代码理解、逻辑推理和攻击路径构建能力。Skill 的作用不是替代这些能力，而是增强和引导；
+2. **上下文定义目标**：每个阶段的 Skill 提供该阶段的意图定义、知识参考和输出期望，而非逐步操作指令；
+3. **知识库赋能决策**：安全知识库（CWE、CAPEC、ATT&CK 等）作为参考资源供 LLM 灵活查询和引用，而非强制映射规则；
 
 **"Context, not Control"原则的实践含义**：
 
@@ -356,7 +358,8 @@ skill-threat-modeling 采用"上下文"（Context）范式：**提供信息参�
 
 ---
 
-skill-threat-modeling 项目基于**第一性原理**（First Principles）进行架构设计，即剥离既有形式，分析问题本质。
+skill-threat-modeling 项目的核心基于**第一性原理**（First Principles）进行架构设计，即剥离既有形式，分析问题本质。
+
 
 ### **4.1 应对开发主循环左移的设计策略**
 
@@ -407,8 +410,8 @@ skill-threat-modeling 项目基于**第一性原理**（First Principles）进�
 │   ┌────────────────────────────────────────────────────────────────────────────┐    │
 │   │  策略 4: 知识密度提升（Knowledge Density）                                   │    │
 │   │  ────────────────────────────────────────────────────────────────────────  │    │
-│   │  • 将分散的安全专家知识编码为结构化知识库                                     │    │
-│   │  • 降低对稀缺专家资源的依赖                                                  │    │
+│   │  • 将分散的安全专家知识编码为结构化强逻辑的知识库                                │    │
+│   │  • 降低对稀缺专家经验的依赖                                                  │    │
 │   │  • 通过知识复用提升分析效率                                                  │    │
 │   │  • 保证分析质量的一致性                                                     │    │
 │   └────────────────────────────────────────────────────────────────────────────┘    │
@@ -426,7 +429,7 @@ skill-threat-modeling 项目基于**第一性原理**（First Principles）进�
 │                 │    ┌────────────────────┐       │                                  │
 │                 │    │ skill-threat-     │       │                                  │
 │                 │    │ modeling          │       │                                  │
-│                 │    │ (实时威胁分析)     │       │                                  │
+│                 │    │ (实时/持续威胁分析)  │       │                                  │
 │                 │    └────────────────────┘       │                                  │
 │                 └─────────────────────────────────┘                                  │
 │                                                                                      │
@@ -443,11 +446,11 @@ skill-threat-modeling 项目基于**第一性原理**（First Principles）进�
 
 skill-threat-modeling 不依赖用户提供的设计文档，而是直接扫描项目源码。通过代码阅读、依赖分析和语义理解，系统逆向生成反映当前代码状态的架构模型。威胁建模成为可随每次代码提交自动刷新的持续过程。
 
-> **Code-First ≠ Code-Only**
+> **注意：Code-First ≠ Code-Only**
 >
 > 此处需要明确：**Code-First 是优先级声明，不是排他性约束**。
 >
-> skill-threat-modeling 将代码作为优先分析对象，但并非唯一输入。该 Skill 同样支持以下输入形态：
+> skill-threat-modeling 将代码作为优先和核心分析对象，但并非唯一输入。该 Skill 同样支持以下输入形态：
 >
 > | 输入类型 | 适用场景 | 分析方式 |
 > |---------|---------|---------|
@@ -457,6 +460,7 @@ skill-threat-modeling 不依赖用户提供的设计文档，而是直接扫描�
 > | **流程图/时序图** | 业务逻辑安全分析 | 基于流程进行数据流威胁分析 |
 > | **IaC 配置** | 云基础设施安全评估 | 基于配置进行安全配置审计 |
 > | **API 规范（OpenAPI）** | 接口安全设计审查 | 基于接口定义进行威胁枚举 |
+> | **面向软件定义一切** | 数据化和软件化形式化表达 | 面向可数据化表达的开放式未来 |
 >
 > **Code-First 的核心含义**：当代码可用时，优先基于代码进行分析，因为代码是系统状态的真实来源；当代码不可用时（如设计阶段），Skill 同样能够基于其他形式的输入进行威胁分析。
 >
@@ -464,15 +468,16 @@ skill-threat-modeling 不依赖用户提供的设计文档，而是直接扫描�
 > - **设计阶段**：基于需求和架构文档进行前置威胁建模
 > - **开发阶段**：基于代码进行实时威胁分析
 > - **部署阶段**：基于 IaC 配置进行基础设施安全审计
-> - **运维阶段**：基于现有系统进行安全评估
+> - **运维阶段**：基于现有系统实例的运行状态切片进行安全评估
 
 ### **4.3 上下文的核心作用**
 
-安全漏洞的本质往往是上下文错位。将用户输入直接打印到日志文件，在本地调试模式下可能是功能特性，但在生产环境中构成信息泄露漏洞。相同代码在不同信任边界内有不同安全含义。
+安全漏洞的本质往往是上下文错位和信任关系传递失效。例如将用户输入直接打印到日志文件，在本地调试模式下可能是功能特性，但在生产环境中构成信息泄露漏洞。相同代码在不同信任边界内有不同安全含义。
 
-大语言模型（LLM）的核心优势在于上下文窗口和推理能力。skill-threat-modeling 确立"上下文累积"原则：**安全分析须是多阶段（Multi-Phase）推理过程**。
+大语言模型（LLM）的核心优势在于上下文窗口和强大的归纳/推理能力。skill-threat-modeling 确立"上下文累积"和"阶段性披露"原则：**安全分析须是多阶段（Multi-Phase）推理过程**。
 
 从项目全貌理解（"这是 Django Web 应用"），到组件交互分析（"用户认证模块使用 JWT"），再到具体代码行审查（"此处 verify=False 禁用了签名验证"）——上下文在各阶段间流动、继承和增强。完整上下文使 AI Agent 能准确判断特定行为是否构成实际威胁。
+
 
 ### **4.4 验证作为价值标准**
 
@@ -484,11 +489,17 @@ skill-threat-modeling 引入"验证即价值"原理：**无法被验证的威胁
 
 这改变了安全工具的交付标准：从"报告问题"转变为"证明问题"。
 
+持续增强验证模块也是skill-threat-modeling未来演进的主要优化方向。
+
+
 ### **4.5 模块化能力编排**
 
 面对复杂安全分析任务，单一通用模型难以适应所有场景。skill-threat-modeling 将安全专家能力解耦为原子的、可复用的技能模块。
 
 "绘制 DFD"是一项技能，"查询 CWE 数据库"是一项技能，"构建 SQL 注入 Payload"也是一项技能。通过技能模块化和 Claude Code 动态编排，系统能够适应各种技术栈（Java/Python/Go）和业务场景（金融支付/医疗健康/工业控制）。
+
+事实上，skill-threat-modeling的核心技术，是把软件安全工程相关的知识体系，通过LLM易于理解的结构和语言（包括内置的embeding），建立了一套独立的逻辑和知识体系，并且赋予LLM随时根据上下文灵活理解的能力，是LLM的安全专家外脑。
+
 
 ### **4.6 流程约束、知识库与 LLM 自主决策的关系**
 
@@ -538,14 +549,14 @@ skill-threat-modeling 引入"验证即价值"原理：**无法被验证的威胁
 │  设计原则总结：                                                                  │
 │  ─────────────────────────────────────────────────────────────────────────      │
 │  • 流程约束提供"应该做什么"（What），不强制"如何做"（How）                       │
-│  • 知识库提供"可以参考什么"（Reference），不规定"必须遵循什么"（Mandate）         │
+│  • 知识库提供"可以参考什么"（Reference），一般不规定"必须遵循什么"（Mandate）      │
 │  • LLM 在约束和知识的支持下，自主完成理解、推理、决策和生成                       │
 │  • 这种设计使 Skill 能够适应 LLM 能力的持续提升                                 │
 │                                                                                  │
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**关键洞察**：
+**设计理念核心**：
 
 1. **流程约束不是 SOP**：8 阶段工作流定义的是分析的逻辑边界和输出规范，而非逐步操作指令。LLM 在每个阶段内有充分的自主空间决定分析方法和深度。
 
@@ -555,20 +566,22 @@ skill-threat-modeling 引入"验证即价值"原理：**无法被验证的威胁
 
 这种设计的优势在于：随着 LLM 能力的提升，Skill 的分析质量同步提升，无需频繁更新规则库或重构流程。
 
+
 ---
 
-## **第五章 8 阶段工作流：从宏观分析到微观验证**
+## **第五章 安全工程系统8阶段工作流：从宏观分析到微观验证**
 
 ### **5.1 设计目标**
 
-skill-threat-modeling 的设计目标针对传统方法的核心问题：
+skill-threat-modeling 的另一核心设计是针对传统方法的核心问题定义了一套简单易用的工程化方法：
 
-1. **全自动化深度风险分析**：无需人工干预，完成从代码理解、架构还原、威胁识别到风险验证的全过程，可嵌入 CI/CD 流水线
-2. **低误报率**：通过多重验证逻辑和去重算法，报告中的每项风险都有证据支撑
-3. **知识可追溯性与标准化**：所有发现能追溯到权威安全标准（CWE, CAPEC, ATT&CK），并提供与具体技术栈匹配的修复建议
-4. **AI 编程环境集成**：可集成到 Claude Code 等 AI 编程环境，实时审计 AI 生成代码
+1. **全自动化深度风险分析**：无需人工干预，完成从代码理解、架构还原、威胁识别到风险验证的全过程，可嵌入 CI/CD 流水线；
+2. **低误报率**：通过多重验证逻辑和去重算法，报告中的每项风险都有证据支撑；
+3. **知识可追溯性与标准化**：所有发现能追溯到权威安全标准（CWE, CAPEC, ATT&CK），并提供与具体技术栈匹配的修复建议；
+4. **AI 编程环境集成**：可集成到 Claude Code 等 AI 编程环境，实时审计 AI 生成代码；
 
-### **5.2 8 阶段工作流详述**
+
+### **5.2 skill-threat-modeling 八阶段工作流详述**
 
 skill-threat-modeling 采用从宏观到微观、层层递进的 **8 阶段严格顺序执行**工作流。
 
@@ -710,13 +723,14 @@ P6 验证风险真实性后，进入缓解措施设计阶段。
   - 风险清单：`{PROJECT}-RISK-INVENTORY.md` — 所有已验证风险的详细技术信息
   - 缓解措施：`{PROJECT}-MITIGATION-MEASURES.md` — 修复指南与实施路线图
   - 渗透测试方案：`{PROJECT}-PENETRATION-TEST-PLAN.md` — 基于 POC 的测试用例
-  - 阶段过程文档：`P1-P6` 各阶段详细分析文档
+  - 阶段过程文档：`P1-P6` 各阶段详细分析文档，作为详细问题深入分析和流程展开的技术参考
+
 
 ### **5.3 系统架构图**
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│                          Claude Skill Architecture                                  │
+│                          Agent Skill Architecture                                 │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                    │
 │   User Request                                                                     │
@@ -774,16 +788,17 @@ P6 验证风险真实性后，进入缓解措施设计阶段。
 
 **架构说明**：
 
-- skill-threat-modeling 是 **Claude Skill**（技能模块），运行在 Claude Code 环境中，非独立 MCP 服务器
-- 使用 Claude Code 原生工具（Read, Write, Edit, Bash, Glob, Grep, Task 等）进行代码分析和文件操作
-- 本地知识库包含三大知识集，支持离线运行
-- 支持通过 Task 工具启动并行子代理，实现多风险项并发验证
+- skill-threat-modeling 是 **Agent Skill**（技能模块），运行在 Claude Code 及其他支持Skill调用的兼容环境中
+- 使用 Claude Code 或其他Agent支持的原生工具（Read, Write, Edit, Bash, Glob, Grep, Task 等）进行代码分析和文件操作
+- 本地知识库包含三大知识集，并且自包含无需其他外部依赖，支持离线运行
+- 支持通过 Task 工具启动并行子代理，实现多风险项高效的并发验证
 
 ---
 
+
 ## **第六章 知识体系架构**
 
-skill-threat-modeling 不仅是工作流程，更是将安全知识"结构化"和"可执行化"的知识体系架构。核心理念是：**将分散在各类标准文档中的安全知识转化为 AI Agent 可查询、可推理、可应用的结构化知识**。
+skill-threat-modeling 不仅是工作流程，更是将安全知识"结构化"和"可执行化"的知识体系架构。核心理念是：**将分散在各类标准文档中的安全知识转化为 AI Agent 可查询、可推理、可应用的结构化知识和方法论逻辑**。
 
 ### **6.1 双轨知识体系架构**
 
@@ -849,6 +864,7 @@ skill-threat-modeling 不仅是工作流程，更是将安全知识"结构化"�
 - 206 项 MASTG（移动应用安全测试指南）测试用例
 - 345 项 ASVS（应用安全验证标准）要求
 
+
 ### **6.2 11 项安全原则**
 
 这些原则作为基础层指导所有阶段分析：
@@ -866,6 +882,7 @@ skill-threat-modeling 不仅是工作流程，更是将安全知识"结构化"�
 | **OD** | Open Design (开放设计) | 安全性不依赖于算法或设计的保密 |
 | **IV** | Input Validation (输入验证) | 所有外部输入须在处理前验证 |
 | **LA** | Least Agency (最小代理权) | 限制 AI Agent 的自主权、工具访问和决策范围 |
+
 
 ### **6.3 威胁情报链**
 
@@ -899,6 +916,7 @@ STRIDE Category ──► CWE Weakness ──► CAPEC Attack Pattern ──► 
 3. 在 POC 设计中应用这些测试步骤
 
 这实现了**安全知识的动态应用**：标准不再是参考文档，而是直接参与每次分析的活跃知识源。
+
 
 ---
 
@@ -1027,6 +1045,7 @@ skill-threat-modeling 的 8 阶段工作流是面向完整威胁建模任务设�
 
 ---
 
+
 ## **第八章 skill-threat-modeling 的核心特性与差异化**
 
 ### **8.1 对传统问题的解决方案**
@@ -1127,20 +1146,4 @@ skill-threat-modeling 通过 Code-First 方法优先作用于源码，同时支�
 
 ---
 
-## **参考文献**
 
-1. [Microsoft Security Development Lifecycle Threat Modeling](https://www.microsoft.com/en-us/securityengineering/sdl/threatmodeling) - 微软官方 SDL 威胁建模指南
-2. [Threat Modeling Security Fundamentals - Microsoft Learn](https://learn.microsoft.com/en-us/training/paths/tm-threat-modeling-fundamentals/) - 微软官方培训课程
-3. [What Is the STRIDE Threat Model? - Practical DevSecOps](https://www.practical-devsecops.com/what-is-stride-threat-model/) - STRIDE 模型深度解析
-4. [Threat Modeling as Code: Implementing STRIDE in DevSecOps](https://medium.com/@urshilaravindran/threat-modeling-as-code-implementing-stride-in-devsecops-0dd9f9ff06c1) - DevSecOps 中的威胁建模即代码实践
-5. [Threat Modeling Best Practices for 2025](https://www.practical-devsecops.com/threat-modeling-best-practices/) - 2025 年威胁建模最佳实践
-6. [DevSecOps in 2025: Shifting Left Is Just the Beginning](https://www.verbat.com/blog/devsecops-in-2025-shifting-left-is-just-the-beginning/) - DevSecOps 发展趋势分析
-7. [Uncover Security Design Flaws Using The STRIDE Approach](https://learn.microsoft.com/en-us/archive/msdn-magazine/2006/november/uncover-security-design-flaws-using-the-stride-approach) - 微软原版 STRIDE 方法论
-8. [Threat Modeling - OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html) - OWASP 威胁建模速查表
-9. skill-threat-modeling SKILL.md - Core Skill Definition
-10. skill-threat-modeling VALIDATION.md - Phase 6 Consolidation Process
-11. skill-threat-modeling Knowledge Architecture v5.2 Design Document
-
----
-
-**(报告完)**
